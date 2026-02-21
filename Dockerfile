@@ -1,12 +1,15 @@
-FROM python:3.9-alpine
+FROM python:3.11-slim
 
 WORKDIR /app
 
+# ImageMagick (necesario para Wand)
+RUN apt-get update && apt-get install -y imagemagick \
+    && rm -rf /var/lib/apt/lists/*
+
+# Dependencias Python
 COPY requirements.txt .
-RUN pip install -no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
-
-EXPOSE 5000
 
 CMD ["python", "app.py"]

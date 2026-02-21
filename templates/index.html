@@ -1,27 +1,175 @@
-<!DOCTYPE html> 
-<html lang="es"> 
+<!DOCTYPE html>
+<html lang="es">
 <head>
-    <meta charset= "UTF-8"> 
-    <title>Clima</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeoWeather</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-color: #2c3e50;
+            --card-bg: rgba(255, 255, 255, 0.1 );
+            --text-color: #ecf0f1;
+            --accent-color: #27ae60;
+            --accent-hover: #2ecc71;
+            --border-color: rgba(255, 255, 255, 0.25);
+            --font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            margin: 0;
+            font-family: var(--font-family);
+            color: var(--text-color);
+            background: linear-gradient(135deg, #1f2c3a, #2c3e50);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .main-container {
+            width: 100%;
+            max-width: 400px;
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 30px;
+            border: 1px solid var(--border-color);
+            backdrop-filter: blur(15px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.37);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 2rem;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        input[type="text"] {
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background: rgba(0,0,0,0.2);
+            color: white;
+        }
+
+        button {
+            padding: 15px;
+            border-radius: 10px;
+            border: none;
+            background: var(--accent-color);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: var(--accent-hover);
+        }
+
+        .weather-results {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {opacity: 0; transform: translateY(10px);}
+            to {opacity: 1; transform: translateY(0);}
+        }
+
+        .temperatura {
+            font-size: 3rem;
+            margin: 10px 0;
+        }
+
+        .descripcion {
+            font-size: 1.2rem;
+            color: var(--accent-hover);
+            margin-bottom: 15px;
+        }
+
+        .weather-icon {
+            margin: 10px 0;
+        }
+
+        .extra-data {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            font-size: 0.9rem;
+        }
+
+        .error {
+            background: rgba(231,76,60,0.2);
+            padding: 10px;
+            border-radius: 10px;
+            margin-top: 15px;
+            text-align: center;
+            color: #e74c3c;
+        }
+    </style>
 </head>
+
 <body>
+<div class="main-container">
 
-<h1>Clima</h1>
+    <div class="header">
+        <h1>NeoWeather</h1>
+        <p>Ingrese una ciudad para escanear su atmósfera</p>
+    </div>
 
-<form method="POST"> 
-      <input typo="text" name="city" placeholder="Ciudad" required> 
-      <button type="submit">Consultar</button>
-</form>
+    <form method="POST">
+        <input type="text" name="city" placeholder="Ingresa el nombre de la ciudad" required>
+        <button type="submit">Escanear Atmósfera</button>
+    </form>
 
-{% if error %} 
-<p style="color: red;">{{ error }}</p> 
-{% endif %}
+    {% if error %}
+        <div class="error">{{ error }}</div>
+    {% endif %}
 
-{% if weather %}
-<h2>{{ weather.ciudad }}, {{ weather.pais }}</h2> 
-<p>Temperatura: {{ weather.temperatura| round(1) }} °C</p> 
-<p>Clima: {{ weather.descripcion }}</p> 
-<img src="http://openweathermap.org/img/wn/{{ weather.icono.png }}.png">
-{% endif %}
- </body>
+    {% if weather %}
+        <div class="weather-results">
+            <h2>{{ weather.ciudad }}</h2>
+
+            <div class="temperatura">
+                {{ weather.temperatura }}
+            </div>
+
+            <!-- ICONO DINÁMICO -->
+            <div class="weather-icon">
+                <img src="{{ url_for('static', filename='icons/' + weather.icono + '.png') }}"
+                     alt="Icono del clima"
+                     width="120">
+            </div>
+
+            <div class="descripcion">
+                {{ weather.descripcion }}
+            </div>
+
+            <div class="extra-data">
+                <p>Humedad: {{ weather.humedad }}</p>
+                <p>Viento: {{ weather.viento }}</p>
+                <p>Presión: {{ weather.presion }}</p>
+            </div>
+        </div>
+    {% endif %}
+
+</div>
+</body>
 </html>
